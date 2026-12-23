@@ -119,3 +119,37 @@ a:focus-visible, button:focus-visible, iframe:focus-visible { outline: 2px solid
   font-style: italic;
   font-weight: 400;
 }
+
+
+/* Floating WhatsApp contact button */
+.whatsapp-float {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: grid;
+  width: 3.75rem;
+  height: 3.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #25D366;
+  color: #fff;
+  box-shadow: 0 4px 16px rgb(16 24 43 / 22%);
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.whatsapp-float:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgb(16 24 43 / 28%);
+}
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--ink, #10182B);
+  outline-offset: 4px;
+}
+.whatsapp-float svg { width: 1.9rem; height: 1.9rem; fill: currentColor; }
+@media (max-width: 480px) {
+  .whatsapp-float { width: 3.4rem; height: 3.4rem; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float { transition: none; }
+}
