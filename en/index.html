@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Douglas Fernandes · Multidisciplinary Designer</title>
+<meta name="description" content="Douglas Fernandes’ portfolio: visual design, interfaces and websites built with AI, HTML and CSS.">
+<style>
+
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--cobalt); color:var(--paper); }
+
+  a{ color:inherit; }
+
+  /* ---------- grid backdrop ---------- */
+  .grid-backdrop{
+    position:fixed; inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity:0.5;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 95%);
+  }
+
+  /* ---------- registration crosshairs ---------- */
+  .crosshair{
+    position:fixed; width:18px; height:18px; z-index:5; pointer-events:none;
+    opacity:0.55;
+  }
+  .crosshair::before, .crosshair::after{ content:""; position:absolute; background:var(--slate); }
+  .crosshair::before{ left:8px; right:8px; top:50%; height:1px; }
+  .crosshair::after{ top:8px; bottom:8px; left:50%; width:1px; }
+  .cross-tl{ top:16px; left:16px; }
+  .cross-tr{ top:16px; right:16px; }
+  .cross-bl{ bottom:16px; left:16px; }
+  .cross-br{ bottom:16px; right:16px; }
+  @media (max-width:640px){ .crosshair{ display:none; } }
+
+  /* ---------- coordinate readout ---------- */
+  #coord-readout{
+    position:fixed; left:16px; bottom:16px; z-index:6;
+    font-family:var(--font-label);
+    font-size:11px; letter-spacing:0.04em;
+    color:var(--slate);
+    background:var(--paper);
+    padding:3px 8px;
+    border:1px solid var(--line);
+    pointer-events:none;
+  }
+  @media (max-width:640px){ #coord-readout{ display:none; } }
+
+  /* ---------- layout helpers ---------- */
+  .wrap{ max-width:1180px; margin:0 auto; padding-inline:var(--gap); position:relative; z-index:1; }
+  section{ position:relative; z-index:1; }
+
+  .eyebrow{
+    font-family:var(--font-label);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--cobalt);
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{ content:""; width:16px; height:1px; background:var(--cobalt); display:inline-block; }
+
+  /* ---------- nav ---------- */
+  header.site-nav{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    background:color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto; padding:14px var(--gap);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .nav-mark{
+    display:flex; align-items:center; gap:9px;
+    font-family:var(--font-label); font-size:13px; font-weight:500;
+    letter-spacing:0.02em; text-decoration:none; color:var(--ink);
+  }
+  .nav-mark svg{ width:20px; height:20px; }
+  .nav-links{ display:flex; gap:clamp(14px,3vw,32px); list-style:none; margin:0; padding:0; }
+  .nav-links a{
+    font-family:var(--font-label); font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    text-decoration:none; color:var(--slate); padding:4px 2px; position:relative;
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:var(--cobalt);
+    transform:scaleX(0); transform-origin:left; transition:transform .25s ease;
+  }
+  .nav-links a.active{ color:var(--ink); }
+  .nav-links a.active::after{ transform:scaleX(1); }
+  @media (max-width:600px){ .nav-links{ gap:12px; } .nav-links a{ font-size:10.5px; } }
+
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--cobalt); outline-offset:3px; }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:150px 0 96px; }
+  .hero-name{
+    font-family:var(--font-heading);
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(2.6rem, 7.2vw, 6.2rem);
+    line-height:0.98;
+    margin:18px 0 0;
+    letter-spacing:-0.01em;
+  }
+  .hero-role{
+    font-family:var(--font-label);
+    font-size:clamp(13px, 1.4vw, 15px);
+    color:var(--ink-soft);
+    margin-top:22px;
+    max-width:640px;
+  }
+
+  .spec-sheet{
+    margin-top:56px;
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    border-top:1px solid var(--line);
+    border-left:1px solid var(--line);
+  }
+  .spec-cell{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:16px 18px;
+  }
+  .spec-label{
+    font-family:var(--font-label); font-size:10.5px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--slate); margin-bottom:6px;
+  }
+  .spec-value{ font-size:14.5px; color:var(--ink); }
+  @media (max-width:760px){ .spec-sheet{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ---------- reveal ---------- */
+  [data-reveal]{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+  [data-reveal].in-view{ opacity:1; transform:translateY(0); }
+
+  /* ---------- section heads ---------- */
+  .section-head{ padding:80px 0 36px; }
+  .section-title{
+    font-family:var(--font-heading); font-weight:500; font-style:normal;
+    font-size:clamp(1.8rem, 3.4vw, 2.6rem); margin:14px 0 0; letter-spacing:-0.01em;
+  }
+
+  /* ---------- case studies ---------- */
+  .case{
+    padding:52px 0;
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:clamp(24px,4vw,64px);
+    align-items:start;
+  }
+  .case:last-of-type{ border-bottom:1px solid var(--line); }
+  @media (max-width:860px){ .case{ grid-template-columns:1fr; } }
+
+  .case-index{
+    font-family:var(--font-label); font-size:12px; color:var(--slate);
+    letter-spacing:0.08em; margin-bottom:10px;
+  }
+  .case-title{
+    font-family:var(--font-heading); font-style:italic; font-weight:400;
+    font-size:clamp(1.6rem, 3.2vw, 2.35rem); margin:0 0 14px; line-height:1.06;
+  }
+  .case-body p{ margin:0 0 14px; color:var(--ink-soft); max-width:52ch; }
+
+  .case-cover{
+  width:auto;
+  margin:0 0 80px;
+  border-radius:8px;
+  overflow:hidden;
+  }
+
+  .case-cover img{
+  width:100%;
+  height:auto;
+  display:block;
+  object-fit:cover;
+  }
+
+  .case-visual{
+    background:var(--paper-dim);
+    border:1px solid var(--line);
+    aspect-ratio:4/3;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+  .case-visual svg{ width:82%; height:82%; }
+  .case-visual .tag{
+    position:absolute; top:10px; right:10px;
+    font-family:var(--font-label); font-size:10px; color:var(--slate);
+    background:var(--paper); border:1px solid var(--line); padding:2px 6px;
+  }
+
+  .case-outcome{
+    margin-top:18px; padding:14px 16px;
+    border-left:2px solid var(--cobalt);
+    background:var(--cobalt-dim);
+  }
+  .case-outcome .oc-label{
+    font-family:var(--font-label); font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--cobalt); margin-bottom:4px;
+  }
+  .case-outcome .oc-value{ font-size:15px; font-weight:500; }
+
+  .case-pending{
+    margin-top:18px; padding:14px 16px;
+    border-left:2px solid var(--slate);
+    background:var(--paper-dim);
+  }
+  .case-pending .oc-label{
+    font-family:var(--font-label); font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--slate); margin-bottom:4px;
+  }
+  .case-pending .oc-value{ font-size:13.5px; color:var(--ink-soft); }
+
+  .case-meta{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:20px;
+  }
+  .case-meta div .spec-label{ margin-bottom:3px; }
+  .case-meta div .spec-value{ font-size:13.5px; }
+  .case-link{
+    display:inline-block; margin-top:16px;
+    font-family:var(--font-label); font-size:11.5px;
+    color:var(--cobalt); text-decoration:none; border-bottom:1px solid var(--cobalt);
+  }
+  .case-links{ display:flex; flex-wrap:wrap; gap:20px; margin-top:16px; }
+
+  /* ---------- detail pages (per-project) ---------- */
+  #home-page.is-hidden{ display:none; }
+  .detail-page{ display:none; background:var(--paper); min-height:100vh; position:relative; z-index:2; }
+  .detail-page.is-active{ display:block; }
+
+  .detail-header{
+    position:sticky; top:0; z-index:30;
+    background:color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:16px var(--gap);
+  }
+  .back-link{
+    font-family:var(--font-label); font-size:12px; letter-spacing:0.04em;
+    text-decoration:none; color:var(--slate); display:inline-flex; align-items:center; gap:6px;
+  }
+  .back-link:hover{ color:var(--cobalt); }
+
+  .detail-hero{ padding:64px 0 40px; }
+  .detail-eyebrow{
+    font-family:var(--font-label); font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--cobalt);
+  }
+  .detail-title{
+    font-family:var(--font-heading); font-style:italic; font-weight:400;
+    font-size:clamp(2.2rem, 5.5vw, 4.2rem); margin:14px 0 18px; line-height:1.02;
+  }
+  .detail-intro{ color:var(--ink-soft); max-width:70ch; font-size:1.05rem; }
+
+  .stage{ padding:52px 0; border-top:1px solid var(--line); }
+  .stage-num{
+    font-family:var(--font-label); font-size:11px; color:var(--slate); letter-spacing:0.1em; margin-bottom:8px;
+  }
+  .stage-title{
+    font-family:var(--font-heading); font-weight:500; font-size:1.6rem; margin:0 0 16px; letter-spacing:-0.01em;
+  }
+  .stage-text p{ color:var(--ink-soft); max-width:72ch; margin:0 0 14px; }
+
+  .media-slot{
+    margin-top:22px; border:2px dashed var(--line); background:var(--paper-dim);
+    padding:44px 20px; text-align:center;
+  }
+  .media-slot-label{
+    display:block; font-family:var(--font-label); font-size:12.5px; color:var(--ink-soft); margin-bottom:6px;
+  }
+  .media-slot-hint{
+    display:block; font-family:var(--font-label); font-size:10.5px; color:var(--slate);
+  }
+  .media-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:22px; }
+  @media (max-width:700px){ .media-grid{ grid-template-columns:1fr; } }
+
+  .stat-row{ display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+  .stat-chip{
+    border:1px solid var(--line); padding:12px 16px; font-family:var(--font-label); font-size:11.5px;
+    color:var(--slate); min-width:120px;
+  }
+  .stat-chip b{
+    display:block; font-size:20px; font-family:var(--font-heading); font-style:normal; color:var(--ink); margin-bottom:2px;
+  }
+
+  .task-table{ width:100%; border-collapse:collapse; margin-top:18px; font-size:13px; }
+  .task-table th, .task-table td{ border:1px solid var(--line); padding:10px 12px; text-align:left; }
+  .task-table th{ font-family:var(--font-label); font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--slate); background:var(--paper-dim); }
+  .task-table td{ color:var(--ink-soft); font-family:var(--font-label); font-size:12.5px; }
+  .task-table td:first-child{ color:var(--ink); font-family:var(--font-body); }
+
+  /* ---------- about ---------- */
+  .about {
+  padding: 72px 0 96px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: var(--gap);
+}
+
+@media (max-width: 800px) {
+  .about { grid-template-columns: 1fr; }
+}
+
+.about-photo {
+  aspect-ratio: 3/4;
+  background: var(--paper-dim);
+  border: 1px solid var(--line);
+  overflow: hidden; /* Garante que a imagem não saia pelas bordas arredondadas ou limites */
+}
+
+/* Novo estilo para a imagem */
+.about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Recorta e preenche todo o espaço sem distorcer a foto */
+  object-position: center; /* Centraliza o foco da imagem */
+  display: block;
+}
+
+.about-copy p { color: var(--ink-soft); max-width: 64ch; margin: 0 0 16px; }
+.about-copy p:first-child { font-size: 1.05rem; color: var(--ink); }
+
+.tool-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding: 0; list-style: none; }
+.tool-list li {
+  font-family:var(--font-label); font-size: 11.5px; letter-spacing: 0.03em;
+  border: 1px solid var(--line); padding: 5px 10px; color: var(--ink-soft);
+}
+
+  /* ---------- contact ---------- */
+  .contact{ padding:96px 0 64px; border-top:1px solid var(--line); }
+  .contact-title{
+    font-family:var(--font-heading); font-style:italic; font-weight:400;
+    font-size:clamp(2rem, 5.4vw, 4rem); line-height:1.02; max-width:16ch; margin:14px 0 32px;
+  }
+  .contact-actions{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .btn-primary{
+    font-family:var(--font-label); font-size:13px; letter-spacing:0.04em;
+    text-decoration:none; color:var(--paper); background:var(--ink);
+    padding:14px 22px; display:inline-flex; align-items:center; gap:10px;
+    border:1px solid var(--ink); transition:background .2s ease, color .2s ease;
+  }
+  .btn-primary:hover{ background:var(--cobalt); border-color:var(--cobalt); }
+  .btn-secondary{
+    font-family:var(--font-label); font-size:13px; letter-spacing:0.04em;
+    text-decoration:none; color:var(--ink); padding:14px 6px;
+    border-bottom:1px solid var(--ink);
+  }
+  .btn-secondary:hover{ color:var(--cobalt); border-color:var(--cobalt); }
+
+  footer{
+    border-top:1px solid var(--line); padding:22px var(--gap) 40px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:var(--font-label); font-size:11px; color:var(--slate);
+    max-width:1180px; margin:0 auto; position:relative; z-index:1;
+  }
+</style>
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/nexify.css">
+<link rel="stylesheet" href="../assets/css/websites.css">
+<link rel="stylesheet" href="../assets/css/hero.css">
+<link rel="stylesheet" href="../assets/css/navigation.css">
+</head>
+<body>
+
+<div class="grid-backdrop" aria-hidden="true"></div>
+<div class="crosshair cross-tl" aria-hidden="true"></div>
+<div class="crosshair cross-tr" aria-hidden="true"></div>
+<div class="crosshair cross-bl" aria-hidden="true"></div>
+<div class="crosshair cross-br" aria-hidden="true"></div>
+<div id="coord-readout">Y·000.0%</div>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#topo" class="nav-mark" aria-label="Home">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="10" cy="10" r="8.5" stroke="#2648FF" stroke-width="1.2"/>
+        <path d="M10 3V17M3 10H17" stroke="#2648FF" stroke-width="1.2"/>
+      </svg>
+      DOUGLAS FERNANDES
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="portfolio-menu" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
+    <nav id="portfolio-menu" class="portfolio-menu" aria-label="Main navigation">
+    <ul class="nav-links">
+      <li><a href="#trabalho" data-nav>UX/UI Case Studies</a></li>
+      <li><a href="#sites" data-nav>Websites</a></li>
+      <li><a href="#sobre" data-nav>About</a></li>
+      <li><a href="#contato" data-nav>Contact</a></li>
+    <li class="language-switch-item"><div class="language-switch" role="group" aria-label="Language"><a href="../index.html" lang="pt-BR" aria-label="Switch to Portuguese">PT</a><span class="language-switch-current" aria-current="page" lang="en">EN</span></div></li>
+    </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="topo">
+    <div class="wrap">
+      <div class="hero-composition">
+        <div class="hero-copy">
+          <p class="eyebrow">Multidisciplinary designer</p>
+          <h1 class="hero-name"><span>Douglas</span><span>Fernandes<span class="hero-period">.</span></span></h1>
+          <p class="hero-statement">Visual design, interfaces<br>and websites.</p>
+          <p class="hero-role">I work across graphic design, interfaces and website development. I draw on my experience in communication and technology to shape, test and build each project.</p>
+          <div class="hero-actions"><a class="btn-primary" href="#trabalho">Explore UX/UI case studies <span aria-hidden="true">↗</span></a><a class="hero-web-link" href="#sites">Explore websites <span aria-hidden="true">→</span></a></div>
+          <div class="hero-disciplines" aria-label="Areas of expertise"><span>Visual design</span><span>UX/UI</span><span>Web development</span></div>
+        </div>
+        <figure class="hero-portrait">
+          <div class="hero-photo-frame"><img src="../imagens/final.png" alt="Douglas Fernandes, multidisciplinary designer" width="1086" height="1448" fetchpriority="high"></div>
+          <figcaption><span>Design + technology</span><span>Brasília, Brazil <span aria-hidden="true">↗</span></span></figcaption>
+          <span class="hero-photo-note" aria-hidden="true">Visual design<br>+ development</span>
+        </figure>
+      </div>
+
+      <div class="spec-sheet" data-reveal>
+        <div class="spec-cell">
+          <div class="spec-label">Current role</div>
+          <div class="spec-value">Generalist designer · Beiramar Imóveis</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Education</div>
+          <div class="spec-value">Information Systems (UCB) · Postgraduate UX (PUCRS)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Focus</div>
+          <div class="spec-value">Visual design · UX/UI · Web</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Based in</div>
+          <div class="spec-value">Brasília, Brazil</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trabalho" aria-labelledby="ux-cases-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Interface research and design</p>
+        <h2 class="section-title" id="ux-cases-title">UX/UI Case Studies</h2>
+        <p class="category-intro">Each project includes research, interface decisions, prototypes and testing. The context and my contribution are detailed in each case.</p>
+      </div>
+
+      <!-- CASE 1 · EasyMob -->
+      <article class="case" data-reveal>
+        <div class="case-body">
+          <p class="case-index">CASE · MOBILITY / CAR SHARING · 2022</p>
+
+          <div class="case-cover">
+            <img src="../imagens/easymob/capa.png" alt="Partilha case cover">
+          </div>
+          <h3 class="case-title">EasyMob</h3>
+          <p>A team project with Guilherme Bruni and Luisa Vilaça, developed during the UX Unicórnio course: a car-sharing service for people in residential buildings who need a car occasionally but do not want the cost of owning one.</p>
+          <p>We conducted desk research, two quantitative surveys with over 100 responses combined, and qualitative interviews with six potential users to validate our assumptions. We used the findings to create two personas, journey maps and a benchmark of direct and indirect competitors, then prioritized solutions with the How Might We method.</p>
+          <p>Before moving to the high-fidelity interface, we tested the initial search and sign-up flow in Maze. The test surfaced real points of friction, including a hard-to-find building lookup and a nearly 29% failure rate on one task. These findings guided the next flow revisions.</p>
+
+          <div class="case-outcome">
+            <div class="oc-label">What I learned</div>
+            <div class="oc-value">The test helped me spot problems I had missed while designing the screens. I used the findings to revise the flow.</div>
+          </div>
+
+          <div class="case-meta">
+            <div><div class="spec-label">Role</div><div class="spec-value">UX/UI Designer (team project)</div></div>
+            <div><div class="spec-label">Timeline</div><div class="spec-value">2022 · UX Unicórnio course</div></div>
+            <div><div class="spec-label">Tools</div><div class="spec-value">Figma, Maze, quantitative and qualitative research</div></div>
+            <div><div class="spec-label">Team</div><div class="spec-value">Douglas Fernandes, Guilherme Bruni and Luisa Vilaça</div></div>
+          </div>
+
+          <a class="case-link" href="cases/easymob/index.html" target="_blank" rel="noopener">View full case →</a>
+        </div>
+
+      </article>
+
+      <!-- CASE 2 · Partilha (nome provisório) -->
+      <article class="case" data-reveal>
+        <div class="case-body">
+          <p class="case-index">CASE · UX POSTGRADUATE THESIS (PUCRS)</p>
+
+          <div class="case-cover">
+            <img src="../imagens/partilha/cover.png" alt="Partilha case cover">
+          </div>
+
+          <h3 class="case-title">Partilha</h3>
+          <p>My postgraduate thesis in User Experience Design and Beyond (PUCRS) addresses a real challenge at Coletivação, an inclusive Christian community in Ceilândia, Brazil, where I volunteer. The community provides breakfast, showers, clothing, hygiene supplies, food and psychological support to people facing vulnerability. Donations were tracked in notebooks and Word files, with no reliable record of stock in, stock out or expiry dates. This led to waste and made food-basket planning difficult.</p>
+          <p>I led the UX process: semi-structured interviews with three Coletivação volunteers, an empathy map, a persona and user journey, low- and mid-fidelity wireframes refined through feedback, and a high-fidelity interactive Figma prototype with a custom design system. It uses Coolvetica and Open Sans, plus a color system for expiry status: green, orange and red.</p>
+          <p>I validated the core donation selection and logging flow in a remote Maze usability test with 16 real Coletivação participants who had varying levels of digital familiarity.</p>
+
+          <div class="case-outcome">
+            <div class="oc-label">Validation</div>
+            <div class="oc-value">All five tested tasks had a 100% completion rate, and 94% of participants correctly understood the expiry color system. The test also uncovered specific friction points, including frequent misclicks on the item-details icon, which informed recommendations for the next iteration.</div>
+          </div>
+
+          <div class="case-meta">
+            <div><div class="spec-label">Role</div><div class="spec-value">End-to-end UX (thesis)</div></div>
+            <div><div class="spec-label">Timeline</div><div class="spec-value">2024–2025</div></div>
+            <div><div class="spec-label">Context</div><div class="spec-value">Coletivação community (Ceilândia, Brazil)</div></div>
+            <div><div class="spec-label">Status</div><div class="spec-value">Validated prototype, not deployed</div></div>
+          </div>
+
+          <a class="case-link" href="cases/partilha/index.html" target="_blank" rel="noopener">View full case →</a>
+        </div>
+      </article>
+
+      <!-- CASE 3 · Nexify -->
+      <article class="case" data-reveal>
+        <div class="case-body">
+          <p class="case-index">CASE · EMPLOYEE EXPERIENCE · FICTIONAL PROJECT</p>
+          <div class="case-cover nexify-cover nexify-surface">
+            <p class="nexify-cover-label">Employee experience · Fictional project</p>
+            <img class="nexify-logo" src="../imagens/nexify/logo.png" alt="Nexify" loading="lazy" width="1351" height="326">
+            <p class="nexify-cover-caption">Clarity before complexity.</p>
+          </div>
+          <h3 class="case-title">Nexify</h3>
+          <p>A fictional case study for a platform that brings internal communication, goals, surveys and professional development together. It starts with one question: how can employees understand what they need to know, do and keep track of?</p>
+          <p>The process includes benchmarking, a hypothetical persona, information architecture, wireframes and a style guide with light and dark mode components. The high-fidelity prototype also has a responsive version.</p>
+          <div class="case-outcome"><div class="oc-label">Design direction</div><div class="oc-value">Clarity before complexity: a home screen organized around priorities, pending actions and progress.</div></div>
+          <div class="case-meta">
+            <div><div class="spec-label">Role</div><div class="spec-value">UX/UI Designer</div></div>
+            <div><div class="spec-label">Context</div><div class="spec-value">Fictional project</div></div>
+            <div><div class="spec-label">Tool</div><div class="spec-value">Figma</div></div>
+            <div><div class="spec-label">Status</div><div class="spec-value">Prototype in progress · testing planned</div></div>
+          </div>
+          <a class="case-link" href="cases/nexify/index.html" target="_blank" rel="noopener">View full case →</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="sites" aria-labelledby="sites-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Design + web development</p>
+        <h2 class="section-title" id="sites-title">Websites</h2>
+        <p class="sites-intro">Alongside interface design, I build websites with AI. My HTML and CSS knowledge helps me review code, implement features, and refine layouts and styles. I also set up GitHub repositories, hosting and domains, and maintain the projects.</p>
+      </div>
+      <div class="web-projects">
+        <article class="web-project web-project--grupo" aria-labelledby="web-grupo-title" data-reveal>
+          <figure class="web-preview"><a href="../imagens/sites/grupo/inicio.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar screenshot in a new tab"><img src="../imagens/sites/grupo/inicio.png" alt="Grupo Beiramar homepage screenshot from the project source" width="1440" height="1000" loading="lazy"></a><figcaption>Grupo Beiramar · homepage</figcaption></figure>
+          <div class="web-project-copy">
+            <span class="web-status">Published</span>
+            <h3 class="case-title" id="web-grupo-title">Grupo Beiramar</h3>
+            <p>A single-page corporate website with section navigation introducing Grupo Beiramar and its areas of work.</p>
+            <dl class="web-facts"><div><dt>My role</dt><dd>Design, development and web setup</dd></div><div><dt>Workflow</dt><dd>VS Code · GitHub · Claude · hosting and domain</dd></div><div><dt>Structure</dt><dd>Single page · section navigation</dd></div><div><dt>Privacy and transparency</dt><dd>Privacy policy, terms of use and cookie policy implemented.</dd></div></dl>
+            <details class="web-details"><summary>How I built this project</summary><div><p>I built the site, organized the code on GitHub, and set up its hosting and custom domain.</p><p>I implemented the site and manage changes from local development through deployment.</p></div></details>
+            <a class="case-link" href="https://grupobeiramar.com.br/" target="_blank" rel="noopener noreferrer">Visit Grupo Beiramar <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+                  <div class="web-gallery" data-gallery aria-label="Grupo Beiramar screenshot gallery">
+<div class="gallery-heading"><div><p class="eyebrow">Explore the project</p><h4>Grupo Beiramar screens</h4></div><span class="gallery-total">06 screenshots</span></div>
+<p class="web-gallery-note">Screenshots captured from the GitHub version. Browse the pages and open any image to see the details.</p>
+<div class="gallery-stage" tabindex="0" aria-label="Grupo Beiramar screenshots; use the arrow keys to browse">
+<figure class="gallery-slide" data-title="Homepage" data-kind="Desktop"><a href="../imagens/sites/grupo/inicio.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar homepage screenshot"><img src="../imagens/sites/grupo/inicio.png" alt="Grupo Beiramar · Homepage, desktop" loading="lazy"></a><figcaption>Homepage · Desktop</figcaption></figure><figure class="gallery-slide" data-title="Our story" data-kind="Section"><a href="../imagens/sites/grupo/historia.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar Our story screenshot"><img src="../imagens/sites/grupo/historia.png" alt="Grupo Beiramar · Our story, section" loading="lazy"></a><figcaption>Our story · Section</figcaption></figure><figure class="gallery-slide" data-title="Areas of work" data-kind="Section"><a href="../imagens/sites/grupo/detalhes.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar Areas of work screenshot"><img src="../imagens/sites/grupo/detalhes.png" alt="Grupo Beiramar · Areas of work, section" loading="lazy"></a><figcaption>Areas of work · Section</figcaption></figure><figure class="gallery-slide" data-title="Group portfolio" data-kind="Section"><a href="../imagens/sites/grupo/portfolio.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar portfolio screenshot"><img src="../imagens/sites/grupo/portfolio.png" alt="Grupo Beiramar · Group portfolio, section" loading="lazy"></a><figcaption>Group portfolio · Section</figcaption></figure><figure class="gallery-slide" data-title="Privacy and cookies" data-kind="Page"><a href="../imagens/sites/grupo/privacidade.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar privacy page screenshot"><img src="../imagens/sites/grupo/privacidade.png" alt="Grupo Beiramar · Privacy and cookies, page" loading="lazy"></a><figcaption>Privacy and cookies · Page</figcaption></figure><figure class="gallery-slide" data-title="Homepage" data-kind="Mobile"><a href="../imagens/sites/grupo/celular.png" target="_blank" rel="noopener" aria-label="Open Grupo Beiramar homepage screenshot"><img src="../imagens/sites/grupo/celular.png" alt="Grupo Beiramar · Homepage, mobile" loading="lazy"></a><figcaption>Homepage · Mobile</figcaption></figure></div><div class="gallery-toolbar" hidden><div class="gallery-caption" aria-live="polite" aria-atomic="true"></div><div class="gallery-actions"><button type="button" data-prev aria-label="Previous image">←</button><span class="gallery-count"></span><button type="button" data-next aria-label="Next image">→</button><button type="button" class="gallery-expand" data-expand aria-label="Enlarge image">View full size ↗</button></div></div><div class="gallery-thumbnails" hidden role="group" aria-label="Choose image"><button type="button" data-slide="0" aria-label="View homepage, desktop" aria-pressed="false"><img src="../imagens/sites/grupo/inicio.png" alt="" loading="lazy"><span>Homepage</span></button><button type="button" data-slide="1" aria-label="View Our story, section" aria-pressed="false"><img src="../imagens/sites/grupo/historia.png" alt="" loading="lazy"><span>Our story</span></button><button type="button" data-slide="2" aria-label="View Areas of work, section" aria-pressed="false"><img src="../imagens/sites/grupo/detalhes.png" alt="" loading="lazy"><span>Areas of work</span></button><button type="button" data-slide="3" aria-label="View Group portfolio, section" aria-pressed="false"><img src="../imagens/sites/grupo/portfolio.png" alt="" loading="lazy"><span>Group portfolio</span></button><button type="button" data-slide="4" aria-label="View Privacy and cookies, page" aria-pressed="false"><img src="../imagens/sites/grupo/privacidade.png" alt="" loading="lazy"><span>Privacy and cookies</span></button><button type="button" data-slide="5" aria-label="View homepage, mobile" aria-pressed="false"><img src="../imagens/sites/grupo/celular.png" alt="" loading="lazy"><span>Homepage</span></button></div></div>
+        </article>
+        <article class="web-project web-project--asset" aria-labelledby="web-asset-title" data-reveal>
+          <figure class="web-preview"><a href="../imagens/sites/asset/inicio.png" target="_blank" rel="noopener" aria-label="Open BRM Asset screenshot in a new tab"><img src="../imagens/sites/asset/inicio.png" alt="BRM Asset homepage screenshot from the project source" width="1440" height="1000" loading="lazy"></a><figcaption>BRM Asset · homepage</figcaption></figure>
+          <div class="web-project-copy">
+            <span class="web-status">Published</span>
+            <h3 class="case-title" id="web-asset-title">BRM Asset</h3>
+            <p>A larger corporate website with interconnected pages presenting BRM Asset, its funds, business and governance.</p>
+            <dl class="web-facts"><div><dt>My role</dt><dd>Design, development and web setup</dd></div><div><dt>Workflow</dt><dd>VS Code · GitHub · Claude · hosting and domain</dd></div><div><dt>Structure</dt><dd>Multiple interconnected pages</dd></div><div><dt>Privacy and transparency</dt><dd>Privacy policy, terms of use and cookie policy implemented.</dd></div></dl>
+            <details class="web-details"><summary>How I built this project</summary><div><p>I built the pages and their navigation, and set up the GitHub repository, hosting and domain.</p><p>I also maintain the code and publish updates.</p></div></details>
+            <a class="case-link" href="https://brmasset.com.br/" target="_blank" rel="noopener noreferrer">Visit BRM Asset <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+                  <div class="web-gallery" data-gallery aria-label="BRM Asset screenshot gallery">
+<div class="gallery-heading"><div><p class="eyebrow">Explore the project</p><h4>BRM Asset screens</h4></div><span class="gallery-total">06 screenshots</span></div>
+<p class="web-gallery-note">Screenshots captured from the GitHub version. Browse the pages and open any image to see the details.</p>
+<div class="gallery-stage" tabindex="0" aria-label="BRM Asset screenshots; use the arrow keys to browse">
+<figure class="gallery-slide" data-title="Homepage" data-kind="Desktop"><a href="../imagens/sites/asset/inicio.png" target="_blank" rel="noopener" aria-label="Open BRM Asset homepage screenshot"><img src="../imagens/sites/asset/inicio.png" alt="BRM Asset · Homepage, desktop" loading="lazy"></a><figcaption>Homepage · Desktop</figcaption></figure><figure class="gallery-slide" data-title="About BRM Asset" data-kind="Page"><a href="../imagens/sites/asset/sobre.png" target="_blank" rel="noopener" aria-label="Open BRM Asset About screenshot"><img src="../imagens/sites/asset/sobre.png" alt="BRM Asset · About BRM Asset, page" loading="lazy"></a><figcaption>About BRM Asset · Page</figcaption></figure><figure class="gallery-slide" data-title="Investment funds" data-kind="Page"><a href="../imagens/sites/asset/detalhes.png" target="_blank" rel="noopener" aria-label="Open BRM Asset investment funds screenshot"><img src="../imagens/sites/asset/detalhes.png" alt="BRM Asset · Investment funds, page" loading="lazy"></a><figcaption>Investment funds · Page</figcaption></figure><figure class="gallery-slide" data-title="Team" data-kind="Page"><a href="../imagens/sites/asset/time.png" target="_blank" rel="noopener" aria-label="Open BRM Asset team screenshot"><img src="../imagens/sites/asset/time.png" alt="BRM Asset · Team, page" loading="lazy"></a><figcaption>Team · Page</figcaption></figure><figure class="gallery-slide" data-title="Governance and compliance" data-kind="Page"><a href="../imagens/sites/asset/governanca.png" target="_blank" rel="noopener" aria-label="Open BRM Asset governance and compliance screenshot"><img src="../imagens/sites/asset/governanca.png" alt="BRM Asset · Governance and compliance, page" loading="lazy"></a><figcaption>Governance and compliance · Page</figcaption></figure><figure class="gallery-slide" data-title="Homepage" data-kind="Mobile"><a href="../imagens/sites/asset/celular.png" target="_blank" rel="noopener" aria-label="Open BRM Asset homepage screenshot"><img src="../imagens/sites/asset/celular.png" alt="BRM Asset · Homepage, mobile" loading="lazy"></a><figcaption>Homepage · Mobile</figcaption></figure></div><div class="gallery-toolbar" hidden><div class="gallery-caption" aria-live="polite" aria-atomic="true"></div><div class="gallery-actions"><button type="button" data-prev aria-label="Previous image">←</button><span class="gallery-count"></span><button type="button" data-next aria-label="Next image">→</button><button type="button" class="gallery-expand" data-expand aria-label="Enlarge image">View full size ↗</button></div></div><div class="gallery-thumbnails" hidden role="group" aria-label="Choose image"><button type="button" data-slide="0" aria-label="View homepage, desktop" aria-pressed="false"><img src="../imagens/sites/asset/inicio.png" alt="" loading="lazy"><span>Homepage</span></button><button type="button" data-slide="1" aria-label="View About BRM Asset, page" aria-pressed="false"><img src="../imagens/sites/asset/sobre.png" alt="" loading="lazy"><span>About BRM Asset</span></button><button type="button" data-slide="2" aria-label="View Investment funds, page" aria-pressed="false"><img src="../imagens/sites/asset/detalhes.png" alt="" loading="lazy"><span>Investment funds</span></button><button type="button" data-slide="3" aria-label="View Team, page" aria-pressed="false"><img src="../imagens/sites/asset/time.png" alt="" loading="lazy"><span>Team</span></button><button type="button" data-slide="4" aria-label="View Governance and compliance, page" aria-pressed="false"><img src="../imagens/sites/asset/governanca.png" alt="" loading="lazy"><span>Governance and compliance</span></button><button type="button" data-slide="5" aria-label="View homepage, mobile" aria-pressed="false"><img src="../imagens/sites/asset/celular.png" alt="" loading="lazy"><span>Homepage</span></button></div></div>
+        </article>
+        <article class="web-project web-project--private" aria-labelledby="web-private-title" data-reveal>
+          <figure class="web-preview"><a href="../imagens/sites/private/inicio.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private screenshot in a new tab"><img src="../imagens/sites/private/inicio.png" alt="Beiramar Private homepage screenshot from the project source" width="1440" height="1000" loading="lazy"></a><figcaption>Beiramar Private · homepage</figcaption></figure>
+          <div class="web-project-copy">
+            <span class="web-status web-status--pending">In development</span>
+            <h3 class="case-title" id="web-private-title">Beiramar Private</h3>
+            <p>A larger website for Beiramar’s high-end real estate business in Plano Piloto, with interconnected pages for neighborhoods and developments. Currently in development and testing on GitHub Pages.</p>
+            <dl class="web-facts"><div><dt>My role</dt><dd>Design, development and web setup</dd></div><div><dt>Workflow</dt><dd>VS Code · GitHub · Claude · hosting and domain</dd></div><div><dt>Structure</dt><dd>Multiple interconnected pages</dd></div><div><dt>Privacy and transparency</dt><dd>Privacy policy, terms of use and cookie policy implemented.</dd></div></dl>
+            <details class="web-details"><summary>How I built this project</summary><div><p>I am building the site with help from Claude, versioning the code on GitHub and making local refinements in VS Code, as in my previous projects.</p><p>Next, I will finish development and prepare the site for production. The planned domain is not live yet.</p></div></details>
+            <a class="case-link" href="https://beiramar-imoveis.github.io/beiramar-private/" target="_blank" rel="noopener noreferrer">Visit test version <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <p class="web-launch-note">Planned custom domain: beiramarprivate.com.br · not live yet. The test version is available on GitHub Pages.</p>
+          </div>
+                  <div class="web-gallery" data-gallery aria-label="Beiramar Private screenshot gallery">
+<div class="gallery-heading"><div><p class="eyebrow">Explore the project</p><h4>Beiramar Private screens</h4></div><span class="gallery-total">06 screenshots</span></div>
+<p class="web-gallery-note">Screenshots captured from the GitHub version. Browse the pages and open any image to see the details.</p>
+<div class="gallery-stage" tabindex="0" aria-label="Beiramar Private screenshots; use the arrow keys to browse">
+<figure class="gallery-slide" data-title="Homepage" data-kind="Desktop"><a href="../imagens/sites/private/inicio.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private homepage screenshot"><img src="../imagens/sites/private/inicio.png" alt="Beiramar Private · Homepage, desktop" loading="lazy"></a><figcaption>Homepage · Desktop</figcaption></figure><figure class="gallery-slide" data-title="Noroeste" data-kind="Page"><a href="../imagens/sites/private/detalhes.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private Noroeste screenshot"><img src="../imagens/sites/private/detalhes.png" alt="Beiramar Private · Noroeste, page" loading="lazy"></a><figcaption>Noroeste · Page</figcaption></figure><figure class="gallery-slide" data-title="Quadra 500" data-kind="Page"><a href="../imagens/sites/private/quadra500.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private Quadra 500 screenshot"><img src="../imagens/sites/private/quadra500.png" alt="Beiramar Private · Quadra 500, page" loading="lazy"></a><figcaption>Quadra 500 · Page</figcaption></figure><figure class="gallery-slide" data-title="Yard development" data-kind="Page"><a href="../imagens/sites/private/yard.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private Yard development screenshot"><img src="../imagens/sites/private/yard.png" alt="Beiramar Private · Yard development, page" loading="lazy"></a><figcaption>Yard development · Page</figcaption></figure><figure class="gallery-slide" data-title="Privacy and cookies" data-kind="Page"><a href="../imagens/sites/private/privacidade.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private privacy and cookies screenshot"><img src="../imagens/sites/private/privacidade.png" alt="Beiramar Private · Privacy and cookies, page" loading="lazy"></a><figcaption>Privacy and cookies · Page</figcaption></figure><figure class="gallery-slide" data-title="Homepage" data-kind="Mobile"><a href="../imagens/sites/private/celular.png" target="_blank" rel="noopener" aria-label="Open Beiramar Private homepage screenshot"><img src="../imagens/sites/private/celular.png" alt="Beiramar Private · Homepage, mobile" loading="lazy"></a><figcaption>Homepage · Mobile</figcaption></figure></div><div class="gallery-toolbar" hidden><div class="gallery-caption" aria-live="polite" aria-atomic="true"></div><div class="gallery-actions"><button type="button" data-prev aria-label="Previous image">←</button><span class="gallery-count"></span><button type="button" data-next aria-label="Next image">→</button><button type="button" class="gallery-expand" data-expand aria-label="Enlarge image">View full size ↗</button></div></div><div class="gallery-thumbnails" hidden role="group" aria-label="Choose image"><button type="button" data-slide="0" aria-label="View homepage, desktop" aria-pressed="false"><img src="../imagens/sites/private/inicio.png" alt="" loading="lazy"><span>Homepage</span></button><button type="button" data-slide="1" aria-label="View Noroeste, page" aria-pressed="false"><img src="../imagens/sites/private/detalhes.png" alt="" loading="lazy"><span>Noroeste</span></button><button type="button" data-slide="2" aria-label="View Quadra 500, page" aria-pressed="false"><img src="../imagens/sites/private/quadra500.png" alt="" loading="lazy"><span>Quadra 500</span></button><button type="button" data-slide="3" aria-label="View Yard development, page" aria-pressed="false"><img src="../imagens/sites/private/yard.png" alt="" loading="lazy"><span>Yard development</span></button><button type="button" data-slide="4" aria-label="View Privacy and cookies, page" aria-pressed="false"><img src="../imagens/sites/private/privacidade.png" alt="" loading="lazy"><span>Privacy and cookies</span></button><button type="button" data-slide="5" aria-label="View homepage, mobile" aria-pressed="false"><img src="../imagens/sites/private/celular.png" alt="" loading="lazy"><span>Homepage</span></button></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">About</p>
+        <h2 class="section-title">How I think about design.</h2>
+      </div>
+
+      <div class="about" data-reveal>
+        <div class="about-photo" aria-hidden="true">
+          <img src="../imagens/final.png" alt="Me">
+          </svg>
+        </div>
+        <div class="about-copy">
+          <p>Before moving into design, I spent about five years in IT support and infrastructure. I gradually began working in digital design.</p>
+          <p>I have a degree in Information Systems from UCB and recently completed a postgraduate program in User Experience Design and Beyond at PUCRS. I now work at Beiramar Imóveis as a generalist designer across graphic design, campaigns, print and digital materials, internal communications, social media and UX/UI.</p>
+          <p>Today I work across graphic design, communication, UX/UI and web development. I bring what I have learned in each field to the projects I create and support through implementation.</p>
+          <ul class="tool-list">
+            <li>Figma</li><li>Framer</li><li>WordPress/Elementor</li><li>Prototyping</li><li>Design systems</li><li>AI for design</li><li>HTML</li><li>CSS</li><li>VS Code</li><li>GitHub</li><li>Claude</li><li>Web development</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contato">
+    <div class="wrap">
+      <div class="contact" data-reveal>
+        <p class="eyebrow">Contact</p>
+        <h2 class="contact-title">Have a project in mind? Let’s talk.</h2>
+        <div class="contact-actions">
+          <a class="btn-primary" href="mailto:douglassouzaf@gmail.com">
+            douglassouzaf@gmail.com →
+          </a>
+          <a class="btn-secondary" href="https://www.linkedin.com/in/douglasfernandees/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn-secondary" href="https://www.behance.net/douglasfernandees" target="_blank" rel="noopener">Behance</a>
+          <a class="btn-secondary" href="tel:+5561993169432">(61) 99316-9432</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>© 2026 Douglas Fernandes.</span>
+  <span><a href="https://www.instagram.com/douglasfernand.es/" target="_blank" rel="noopener">instagram.com/douglasfernand.es</a></span>
+</footer>
+
+<script>
+  // Scroll coordinate readout · a functional nod to the drafting-table theme
+  const readout = document.getElementById('coord-readout');
+  function updateReadout(){
+    const scrollTop = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? (scrollTop / max) * 100 : 0;
+    readout.textContent = 'Y·' + pct.toFixed(1).padStart(5,'0') + '%';
+  }
+  window.addEventListener('scroll', updateReadout, { passive:true });
+  updateReadout();
+
+  // Active nav link highlighting
+  const navLinks = document.querySelectorAll('[data-nav]');
+  const sections = ['trabalho','sites','sobre','contato'].map(id => document.getElementById(id));
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const link = document.querySelector(`[data-nav][href="#${entry.target.id}"]`);
+      if(!link) return;
+      if(entry.isIntersecting){
+        navLinks.forEach(l => { l.classList.remove('active'); l.removeAttribute('aria-current'); });
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'location');
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+  sections.forEach(s => s && navObserver.observe(s));
+
+  // Reveal-on-scroll
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObserver.observe(el));
+</script>
+
+<script src="../assets/js/galleries.js" defer></script>
+<script src="../assets/js/navigation.js" defer></script>
+
+<a class="whatsapp-float" href="https://wa.me/5561993169432?text=Hi%20Douglas!%20I%20found%20your%20portfolio%20and%20would%20like%20to%20request%20a%20quote%20for%20a%20project.%20Could%20we%20talk%3F" target="_blank" rel="noopener noreferrer" aria-label="Request a quote on WhatsApp" title="Request a quote on WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 3C8.87 3 3.04 8.82 3.04 15.98c0 2.29.6 4.52 1.74 6.5L3 29l6.7-1.75a13 13 0 0 0 6.33 1.63h.01c7.16 0 12.99-5.82 13-12.98A12.92 12.92 0 0 0 25.24 6.7 12.9 12.9 0 0 0 16.04 3Zm0 23.7h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.24-3.98 1.04 1.06-3.88-.26-.4a10.74 10.74 0 0 1-1.65-5.74c0-5.93 4.83-10.76 10.76-10.76 2.88 0 5.58 1.12 7.61 3.16a10.7 10.7 0 0 1 3.15 7.62c0 5.93-4.83 10.76-10.76 10.76Zm5.9-8.06c-.32-.16-1.88-.93-2.17-1.04-.3-.1-.51-.15-.72.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.34-.5-2.56-1.6-.95-.84-1.6-1.88-1.79-2.2-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.36-.25-.62-.51-.53-.71-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.08-1.11 2.64s1.14 3.06 1.3 3.27c.16.21 2.23 3.4 5.4 4.77.76.33 1.36.52 1.82.67.76.24 1.45.2 2 .12.61-.09 1.88-.77 2.14-1.52.27-.74.27-1.38.19-1.51-.08-.14-.29-.22-.61-.38Z"/></svg>
+</a>
+</body>
+</html>

@@ -3,7 +3,11 @@
   if (!galleries.length) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'gallery-lightbox';
-  dialog.innerHTML = '<div class="lightbox-top"><p aria-live="polite"></p><button type="button" data-close aria-label="Fechar imagem ampliada">Fechar ×</button></div><div class="lightbox-image"><img alt=""></div><div class="lightbox-controls"><button type="button" data-prev aria-label="Imagem anterior">← Anterior</button><span></span><button type="button" data-next aria-label="Próxima imagem">Próxima →</button></div>';
+  const english = document.documentElement.lang === 'en';
+  const labels = english
+    ? { close:'Close ×', closeLabel:'Close enlarged image', previous:'← Previous', previousLabel:'Previous image', next:'Next →', nextLabel:'Next image' }
+    : { close:'Fechar ×', closeLabel:'Fechar imagem ampliada', previous:'← Anterior', previousLabel:'Imagem anterior', next:'Próxima →', nextLabel:'Próxima imagem' };
+  dialog.innerHTML = '<div class="lightbox-top"><p aria-live="polite"></p><button type="button" data-close aria-label="' + labels.closeLabel + '">' + labels.close + '</button></div><div class="lightbox-image"><img alt=""></div><div class="lightbox-controls"><button type="button" data-prev aria-label="' + labels.previousLabel + '">' + labels.previous + '</button><span></span><button type="button" data-next aria-label="' + labels.nextLabel + '">' + labels.next + '</button></div>';
   document.body.append(dialog);
   let current = null;
   dialog.querySelector('[data-close]').onclick = () => dialog.close();
@@ -32,7 +36,7 @@
     let index = 0;
     const title = () => `${slides[index].dataset.title} · ${slides[index].dataset.kind}`;
     function render() {
-      slides.forEach((slide,i) => { slide.hidden = i !== index; });
+      slides.forEach(slide => { slide.hidden = false; });
       thumbs.forEach((thumb,i) => thumb.setAttribute('aria-pressed', String(i===index)));
       gallery.querySelector('.gallery-caption').textContent = title();
       gallery.querySelector('.gallery-count').textContent = `${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
@@ -49,14 +53,14 @@
       current=api;
       dialog.showModal(); document.body.style.overflow='hidden'; render();
     }
-    gallery.classList.add('gallery-ready');
-    gallery.querySelector('.gallery-toolbar').hidden=false;
-    gallery.querySelector('.gallery-thumbnails').hidden=false;
+    gallery.classList.add('gallery-ready', 'gallery-grid-mode');
+    gallery.querySelector('.gallery-toolbar').hidden=true;
+    gallery.querySelector('.gallery-thumbnails').hidden=true;
     gallery.querySelector('[data-prev]').onclick=()=>api.move(-1);
     gallery.querySelector('[data-next]').onclick=()=>api.move(1);
     gallery.querySelector('[data-expand]').onclick=open;
     thumbs.forEach((thumb,i)=>thumb.onclick=()=>{index=i;render();});
-    slides.forEach(slide=>slide.querySelector('a').addEventListener('click',e=>{e.preventDefault();open();}));
+    slides.forEach((slide,i)=>slide.querySelector('a').addEventListener('click',e=>{e.preventDefault();index=i;open();}));
     stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();api.move(e.key==='ArrowLeft'?-1:1);}});
     swipe(stage, d=>api.move(d));
     render();
